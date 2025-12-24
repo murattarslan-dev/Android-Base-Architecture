@@ -1,8 +1,15 @@
 package com.murattarslan.base
 
 import android.app.Application
+import com.murattarslan.core.common.StrictModeProvider
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
 class BaseApplication: Application() {
+
+    override fun onCreate() {
+        super.onCreate()
+
+        StrictModeProvider.enable()
+    }
 }

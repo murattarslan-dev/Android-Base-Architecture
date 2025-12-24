@@ -1,5 +1,6 @@
 plugins {
     id("com.murattarslan.library")
+    id("com.murattarslan.quality")
 }
 
 android {
@@ -7,6 +8,11 @@ android {
 }
 
 dependencies {
+    implementation(libs.ktor.serialization.kotlinx.json)
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.logging)
+    implementation(libs.ktor.client.content.negotiation)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

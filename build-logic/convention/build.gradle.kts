@@ -16,5 +16,9 @@ gradlePlugin {
             id = "com.murattarslan.library"
             implementationClass = "AndroidLibraryConventionPlugin"
         }
+        register("androidQuality") {
+            id = "com.murattarslan.quality"
+            implementationClass = "AndroidQualityConventionPlugin"
+        }
     }
 }

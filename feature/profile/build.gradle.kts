@@ -1,5 +1,6 @@
 plugins {
     id("com.murattarslan.library")
+    id("com.murattarslan.quality")
 }
 
 android {
