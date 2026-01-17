@@ -1,11 +1,10 @@
 package com.murattarslan.core.network.di
 
-import com.murattarslan.core.network.KtorClient
+import com.murattarslan.core.network.remote.RemoteClient
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import io.ktor.client.*
 import javax.inject.Singleton
 
 @Module
@@ -14,7 +13,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideHttpClient(ktorClient: KtorClient): HttpClient {
-        return ktorClient.client
+    fun provideHttpClient(): RemoteClient {
+        return RemoteClient()
     }
 }

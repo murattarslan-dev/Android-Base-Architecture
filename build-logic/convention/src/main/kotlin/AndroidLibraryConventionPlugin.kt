@@ -11,15 +11,19 @@ import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
 class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
-            // Android Library pluginini uygula
+            val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+
+            // 1. Gerekli Pluginleri Uygula
             with(pluginManager) {
                 apply("com.android.library")
                 apply("com.google.devtools.ksp")
                 apply("com.google.dagger.hilt.android")
                 apply("org.jetbrains.kotlin.android")
+                apply("org.jetbrains.kotlin.plugin.compose")
+                apply("org.jetbrains.kotlin.plugin.serialization")
             }
 
-            // Android ayarlarını yapılandır
+            // 2. Android Library Yapılandırması
             extensions.configure<LibraryExtension> {
                 configureBuildVariants(target)
                 compileSdk = 36
@@ -28,21 +32,51 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                 }
 
+                // Compose'u tüm modüllerde standart olarak aktif et
+                buildFeatures {
+                    compose = true
+                }
+
                 compileOptions {
                     sourceCompatibility = JavaVersion.VERSION_21
                     targetCompatibility = JavaVersion.VERSION_21
                 }
-
             }
 
             kotlinExtension.apply {
                 jvmToolchain(21)
             }
 
-            val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+            // 3. Merkezi Bağımlılık Yönetimi (Canavar Modu)
             dependencies {
-                "implementation"(libs.findLibrary("hilt.android").get())
-                "ksp"(libs.findLibrary("hilt.compiler").get())
+                // Hilt
+                add("implementation", libs.findLibrary("hilt.android").get())
+                add("ksp", libs.findLibrary("hilt.compiler").get())
+
+                // Compose & UI Essentials (BOM ile yönetim)
+                val bom = libs.findLibrary("androidx-compose-bom").get()
+                add("implementation", platform(bom))
+                add("implementation", libs.findLibrary("androidx-compose-ui").get())
+                add("implementation", libs.findLibrary("compose-icons-extended").get())
+                add("implementation", libs.findLibrary("androidx-compose-ui-graphics").get())
+                add("implementation", libs.findLibrary("androidx-compose-ui-tooling-preview").get())
+                add("implementation", libs.findLibrary("androidx-compose-material3").get())
+                add("implementation", libs.findLibrary("androidx-compose-material3-adaptive-navigation-suite").get())
+
+                // Navigation & Shared ViewModel Altyapısı
+                add("implementation", libs.findLibrary("androidx-navigation-compose").get())
+                add("implementation", libs.findLibrary("androidx-hilt-navigation-compose").get())
+                add("implementation", libs.findLibrary("androidx-lifecycle-runtime-compose").get())
+
+                // Core KTX & Activity (UI modülleri için temel)
+                add("implementation", libs.findLibrary("androidx-core-ktx").get())
+                add("implementation", libs.findLibrary("androidx-activity-compose").get())
+
+                // Images (Coil)
+                add("implementation", libs.findLibrary("coil-compose").get())
+
+                // Debug araçları
+                add("debugImplementation", libs.findLibrary("androidx-compose-ui-tooling").get())
             }
         }
     }
@@ -50,7 +84,6 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
 fun LibraryExtension.configureBuildVariants(target: Project) {
     target.apply {
-        // 1. Build Types Yönetimi
         buildTypes {
             getByName("debug") {
                 isMinifyEnabled = false
@@ -61,10 +94,10 @@ fun LibraryExtension.configureBuildVariants(target: Project) {
                     getDefaultProguardFile("proguard-android-optimize.txt"),
                     "proguard-rules.pro"
                 )
+                consumerProguardFiles("consumer-rules.pro")
             }
         }
 
-        // 2. Flavor Yönetimi (Demo & Prod)
         flavorDimensions += "version"
         productFlavors {
             create("demo") {
@@ -74,6 +107,5 @@ fun LibraryExtension.configureBuildVariants(target: Project) {
                 dimension = "version"
             }
         }
-
     }
 }
