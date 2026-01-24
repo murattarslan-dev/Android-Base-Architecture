@@ -2,4 +2,13 @@
 <resources>
 
     <style name="Theme.MyTemplateApp" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <!-- Splash ekranı arka planı -->
+        <item name="windowSplashScreenBackground">@color/green</item>
+        <!-- Splash ikonu -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <!-- Splash bittikten sonra geçilecek ana tema -->
+        <item name="postSplashScreenTheme">@style/Theme.MyTemplateApp</item>
+    </style>
 </resources>

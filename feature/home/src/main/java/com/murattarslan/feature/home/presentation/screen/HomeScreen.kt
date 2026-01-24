@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,12 +37,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.murattarslan.core.common.UiState
 import com.murattarslan.core.ui.CameraScreen
+import com.murattarslan.core.ui.getImageRequest
 import com.murattarslan.feature.home.domain.entity.HealthCheckEntity
 import com.murattarslan.feature.home.presentation.viewmodel.HomeViewModel
-import kotlinx.coroutines.Dispatchers
 
 /**
  * HomeScreen: ViewModel'den gelen Health Check durumunu ve kamera akışını yönetir.
@@ -55,6 +55,18 @@ fun HomeScreen(viewModel: HomeViewModel) {
     // API State'ini ViewModel'den alıyoruz
     val healthState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // Performans için callback'leri memoize ediyoruz (Unstable lambda önleyici)
+    val onImageCaptured: (Uri) -> Unit = remember {
+        { path ->
+            capturedPhotoPath = path
+            isCameraVisible = false
+        }
+    }
+
+    val onCameraDismiss: () -> Unit = remember {
+        { isCameraVisible = false }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         // --- ANA EKRAN İÇERİĞİ ---
         Column(
@@ -64,7 +76,6 @@ fun HomeScreen(viewModel: HomeViewModel) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Health Check Durumu Göstergesi
             HealthStatusView(healthState.healthStatus)
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -80,11 +91,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
             // Çekilen fotoğrafı gösteren alan
             if (capturedPhotoPath != null) {
                 AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(capturedPhotoPath)
-                        .crossfade(true)
-                        .dispatcher(Dispatchers.IO)
-                        .build(),
+                    model = getImageRequest(capturedPhotoPath!!, LocalContext.current),
                     contentDescription = "Çekilen Fotoğraf",
                     modifier = Modifier
                         .size(300.dp)
@@ -121,8 +128,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
                 Text(text = if (capturedPhotoPath == null) "Fotoğraf Çek" else "Fotoğrafı Değiştir")
             }
 
-            // Manuel Yenileme Butonu
-            TextButton(onClick = { viewModel.checkServerHealth() }) {
+            TextButton(onClick = viewModel::checkServerHealth) {
                 Text("Servis Durumunu Güncelle")
             }
         }
@@ -134,13 +140,8 @@ fun HomeScreen(viewModel: HomeViewModel) {
             exit = fadeOut()
         ) {
             CameraScreen(
-                onImageCaptured = { path ->
-                    capturedPhotoPath = path
-                    isCameraVisible = false
-                },
-                onBack = {
-                    isCameraVisible = false
-                }
+                onImageCaptured = onImageCaptured,
+                onBack = onCameraDismiss
             )
         }
     }
@@ -163,7 +164,7 @@ fun HealthStatusView(state: UiState<HealthCheckEntity>) {
         ) {
             when (state) {
                 is UiState.Loading -> CircularProgressIndicator(modifier = Modifier.size(16.dp))
-                is UiState.Success -> Text("Sunucu Durumu: ${state.data}", style = MaterialTheme.typography.labelMedium)
+                is UiState.Success -> Text("Sunucu Durumu: ${state.data.message}", style = MaterialTheme.typography.labelMedium)
                 is UiState.Error -> Text("Hata: ${state.message}", style = MaterialTheme.typography.labelMedium)
                 else -> Text("Servis kontrol ediliyor...")
             }

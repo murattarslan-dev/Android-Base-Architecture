@@ -62,7 +62,11 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":core:ui"))
     implementation(project(":feature:home"))
+
+    implementation("androidx.core:core-splashscreen:1.0.1")
     implementation(libs.hilt.android)
+    implementation(libs.androidx.navigation.runtime.ktx)
+    implementation(libs.androidx.navigation.compose)
     ksp(libs.hilt.compiler)
     testImplementation(libs.hilt.testing)
     implementation(libs.compose.icons.extended)
