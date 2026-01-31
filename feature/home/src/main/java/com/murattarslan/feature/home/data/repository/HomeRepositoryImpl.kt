@@ -10,6 +10,7 @@ import com.murattarslan.feature.home.domain.entity.HealthCheckEntity
 import com.murattarslan.feature.home.domain.repository.HomeRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class HomeRepositoryImpl @Inject constructor(
@@ -19,10 +20,9 @@ class HomeRepositoryImpl @Inject constructor(
 
     override suspend fun getHealthStatus(): Flow<Result<HealthCheckEntity>> = flow {
         // 1. Önce yerel cache kontrolü
-        val cachedData = localDataSource.getHealthCheckResponse()
-        if (cachedData != null) {
-            // Önbellekte veri varsa hemen gönder (UI hızlı tepki verir)
-            emit(Result.success(HomeMapper.toHomeEntity(cachedData)))
+        localDataSource.getHealthCheckResponse().collect { cachedData ->
+            if (cachedData != null)
+                emit(Result.success(HomeMapper.toHomeEntity(cachedData)))
         }
 
         // 2. Uzak sunucudan güncel veriyi çek
@@ -30,25 +30,26 @@ class HomeRepositoryImpl @Inject constructor(
             is NetworkResult.Success -> {
                 // Yeni veriyi yerel kaynağa kaydet (Update cache)
                 localDataSource.saveHealthCheckResponse(remoteResult.data)
-                // Güncel veriyi akışa bas
-                emit(Result.success(HomeMapper.toHomeEntity(remoteResult.data)))
             }
 
             is NetworkResult.Error -> {
                 // Eğer cache boşsa ve API hata verdiyse hatayı bas
                 // Eğer cache doluysa, hata durumunda kullanıcı eski veriyi görmeye devam eder
-                if (cachedData == null) {
-                    emit(Result.failure(ApiFailure(remoteResult.code, remoteResult.message)))
-                }
+                emit(Result.failure(ApiFailure(remoteResult.code, remoteResult.message)))
             }
 
             is NetworkResult.Failure -> {
                 // Eğer cache boşsa ve API hata verdiyse hatayı bas
                 // Eğer cache doluysa, hata durumunda kullanıcı eski veriyi görmeye devam eder
-                if (cachedData == null) {
-                    emit(Result.failure(ApiError(remoteResult.code, remoteResult.message)))
-                }
+                emit(Result.failure(ApiError(remoteResult.code, remoteResult.message)))
             }
+        }
+    }
+
+    override suspend fun refreshHealthStatus() {
+        val remoteResult = remoteDataSource.getHealthStatus()
+        if (remoteResult is NetworkResult.Success) {
+            localDataSource.saveHealthCheckResponse(remoteResult.data)
         }
     }
 

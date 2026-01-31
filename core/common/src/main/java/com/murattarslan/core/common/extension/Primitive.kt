@@ -1,4 +1,4 @@
-package com.murattarslan.core.common
+package com.murattarslan.core.common.extension
 
 /**
  * String için null veya boşluk kontrolü.

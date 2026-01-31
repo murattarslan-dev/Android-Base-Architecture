@@ -5,4 +5,5 @@ import kotlinx.coroutines.flow.Flow
 
 interface HomeRepository {
     suspend fun getHealthStatus(): Flow<Result<HealthCheckEntity>>
+    suspend fun refreshHealthStatus()
 }

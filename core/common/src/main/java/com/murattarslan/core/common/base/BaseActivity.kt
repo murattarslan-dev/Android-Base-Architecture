@@ -1,4 +1,4 @@
-package com.murattarslan.core.common
+package com.murattarslan.core.common.base
 
 import android.os.Bundle
 import android.view.View

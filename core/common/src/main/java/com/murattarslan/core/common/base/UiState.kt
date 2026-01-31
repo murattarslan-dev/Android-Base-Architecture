@@ -1,4 +1,4 @@
-package com.murattarslan.core.common
+package com.murattarslan.core.common.base
 
 /**
  * Modern MVVM için Base UI State yapısı

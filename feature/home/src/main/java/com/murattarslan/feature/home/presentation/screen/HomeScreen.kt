@@ -37,7 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
-import com.murattarslan.core.common.UiState
+import com.murattarslan.core.common.base.UiState
 import com.murattarslan.core.ui.CameraScreen
 import com.murattarslan.core.ui.getImageRequest
 import com.murattarslan.feature.home.domain.entity.HealthCheckEntity
@@ -128,7 +128,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
                 Text(text = if (capturedPhotoPath == null) "Fotoğraf Çek" else "Fotoğrafı Değiştir")
             }
 
-            TextButton(onClick = viewModel::checkServerHealth) {
+            TextButton(onClick = viewModel::refreshServerHealth) {
                 Text("Servis Durumunu Güncelle")
             }
         }

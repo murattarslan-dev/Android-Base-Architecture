@@ -9,10 +9,8 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.compose.rememberNavController
 import com.murattarslan.base.nav.AppNavigation
 import com.murattarslan.base.splash.SplashViewModel
-import com.murattarslan.core.common.BaseActivity
+import com.murattarslan.core.common.base.BaseActivity
 import com.murattarslan.core.ui.BaseTheme
-import com.murattarslan.feature.home.presentation.screen.HomeScreen
-import com.murattarslan.feature.home.presentation.viewmodel.HomeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

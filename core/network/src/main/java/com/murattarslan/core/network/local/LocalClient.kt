@@ -1,12 +1,14 @@
 package com.murattarslan.core.network.local
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
@@ -34,16 +36,26 @@ class LocalClient @Inject constructor(
      * Verilen key ile T tipindeki veriyi getirir.
      * Kullanım: get<User>("user_key")
      */
-    suspend inline fun <reified T> get(key: String): T? {
+    suspend inline fun <reified T> get(key: String): Flow<T> {
         val prefKey = stringPreferencesKey(key)
-        val jsonString = context.dataStore.data.map { it[prefKey] }.firstOrNull()
-
-        return jsonString?.let {
-            try {
-                json.decodeFromString<T>(it)
-            } catch (e: Exception) {
-                null
-            }
+        return context.dataStore.data.map { map ->
+            map[prefKey]?.let {
+                try {
+                    val cacheDataModel = json.decodeFromString<CacheDataModel<T>>(it)
+                    if (cacheDataModel.data == null)
+                        throw Exception("Data is null")
+                    if (cacheDataModel.createdAt == null)
+                        throw Exception("Created at is null")
+                    if (System.currentTimeMillis() - cacheDataModel.createdAt.toLong() > 1000 * 60 * 60) {
+                        remove(key)
+                        throw Exception("Data is expired")
+                    }
+                    cacheDataModel.data
+                } catch (e: Exception) {
+                    Log.e("LocalClient", "get: ${e.message}", )
+                    null
+                } as T
+            } as T
         }
     }
 
@@ -53,7 +65,13 @@ class LocalClient @Inject constructor(
      */
     suspend inline fun <reified T> put(key: String, value: T) {
         val prefKey = stringPreferencesKey(key)
-        val jsonString = json.encodeToString(value)
+        val createdAt = System.currentTimeMillis().toString()
+        val jsonString = json.encodeToString(
+            CacheDataModel(
+                data = value,
+                createdAt = createdAt
+            )
+        )
         context.dataStore.edit { it[prefKey] = jsonString }
     }
 

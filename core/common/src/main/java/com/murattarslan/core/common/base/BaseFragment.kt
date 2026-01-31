@@ -1,4 +1,4 @@
-package com.murattarslan.core.common
+package com.murattarslan.core.common.base
 
 import android.os.Bundle
 import android.view.View
@@ -6,8 +6,6 @@ import androidx.annotation.LayoutRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
-import kotlin.properties.ReadOnlyProperty
 
 
 /**

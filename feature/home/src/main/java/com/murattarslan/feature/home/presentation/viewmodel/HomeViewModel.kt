@@ -1,13 +1,13 @@
 package com.murattarslan.feature.home.presentation.viewmodel
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import com.murattarslan.core.common.BaseViewModel
-import com.murattarslan.core.common.UiState
-import com.murattarslan.core.network.NetworkResult
+import com.murattarslan.core.common.base.BaseViewModel
+import com.murattarslan.core.common.base.UiState
+import com.murattarslan.feature.home.domain.usecase.HealthCheckRefreshUseCase
 import com.murattarslan.feature.home.domain.usecase.HealthCheckUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +20,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val healthCheckUseCase: HealthCheckUseCase
+    private val healthCheckUseCase: HealthCheckUseCase,
+    private val healthCheckRefreshUseCase: HealthCheckRefreshUseCase
 ) : BaseViewModel<HomeUiState>() {
 
     override val _uiState: MutableStateFlow<HomeUiState> = MutableStateFlow(HomeUiState())
@@ -55,6 +56,14 @@ class HomeViewModel @Inject constructor(
                         _uiState.update { it.copy(healthStatus = UiState.Error(error.message ?: "Hata")) }
                     }
                 }
+        }
+    }
+
+    fun refreshServerHealth(){
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState.update { it.copy(healthStatus = UiState.Loading) }
+            delay(1000)
+            healthCheckRefreshUseCase()
         }
     }
 

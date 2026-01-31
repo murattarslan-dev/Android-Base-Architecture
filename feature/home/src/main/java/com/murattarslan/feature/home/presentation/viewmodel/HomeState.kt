@@ -1,6 +1,6 @@
 package com.murattarslan.feature.home.presentation.viewmodel
 
-import com.murattarslan.core.common.UiState
+import com.murattarslan.core.common.base.UiState
 import com.murattarslan.feature.home.domain.entity.HealthCheckEntity
 
 /**

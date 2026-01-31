@@ -31,9 +31,7 @@ object StrictModeProvider {
             .penaltyLog()
 
         // Android Nougat ve üzeri için ek kontroller
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            vmPolicyBuilder.detectContentUriWithoutPermission()
-        }
+        vmPolicyBuilder.detectContentUriWithoutPermission()
 
         StrictMode.setVmPolicy(vmPolicyBuilder.build())
 
