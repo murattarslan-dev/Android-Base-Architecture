@@ -2,6 +2,8 @@ package com.murattarslan.base.splash
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.murattarslan.core.network.local.LocalProvider
+import com.murattarslan.core.ui.NavigationRoutes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,7 +13,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class SplashViewModel @Inject constructor() : ViewModel() {
+class SplashViewModel @Inject constructor(private val localProvider: LocalProvider) : ViewModel() {
 
     // Splash ekranının sistem tarafından tutulup tutulmayacağını belirler
     private val _isLoading = MutableStateFlow(true)
@@ -30,11 +32,10 @@ class SplashViewModel @Inject constructor() : ViewModel() {
             // Şimdilik 2 saniyelik bir gecikme ile simüle ediyoruz
             delay(2000)
 
-            // 2. Yönlendirme kararını ver
-            // Örnek Senaryo: Kullanıcı login değilse "auth", login ise "home"
-            val isUserLoggedIn = false // Bu bilgi Repository'den gelecek
+            val isUserLoggedIn = localProvider.token.isNotBlank()
 
-            _startDestination.value = "home"
+            _startDestination.value =
+                if (isUserLoggedIn) NavigationRoutes.HOME_GRAPH else NavigationRoutes.LOGIN_GRAPH
 
             // 3. Yükleme bitti, Splash ekranı kapanabilir
             _isLoading.value = false

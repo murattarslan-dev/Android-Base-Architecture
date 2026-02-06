@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sing_in_with_google">Google ile Giriş Yap</string>
+    <string name="or">" VEYA "</string>
+    <string name="sing_in_with_guest">Misafir Olarak Giriş Yap</string>
+    <string name="register">Kayıt Ol</string>
+    <string name="app_name">Ortak</string>
+    <string name="app_subtitle">Hızlı Takip, Akıllı Yönetim, Maksimum Verim</string>
+    <string name="legal_requirement_description">Giriş yaparak Hizmet Şartlarımızı ve Gizlilik Politikamızı kabul etmiş olursunuz.</string>
+    <string name="privacy_policy">Gizlilik Politikası</string>
+    <string name="user_agreement">Hizmet Şartları</string>
+    <string name="e_mail">E-posta</string>
+    <string name="password">Şifre</string>
+    <string name="login">Giriş Yap</string>
+    <string name="hide_password">Şifreyi Gizle</string>
+    <string name="show_password">Şifreyi Göster</string>
+    <string name="app_icon">Uygulama Logosu</string>
+    <string name="has_already_account_sign_in">Zaten bir hesabınız var mı? <font color="#14598CFF">Giriş Yapın</font></string>
+    <string name="password_again">Şifre Tekrar</string>
+    <string name="username">Kullanıcı Adı</string>
+    <string name="name">İsim</string>
+    <string name="lastname">Soyisim</string>
+</resources>

@@ -35,6 +35,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 // Compose'u tüm modüllerde standart olarak aktif et
                 buildFeatures {
                     compose = true
+                    buildConfig = true
                 }
 
                 compileOptions {
@@ -77,6 +78,24 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
                 // Debug araçları
                 add("debugImplementation", libs.findLibrary("androidx-compose-ui-tooling").get())
+                add("debugImplementation", libs.findLibrary("androidx-compose-ui-test-manifest").get())
+
+                // --- ELITE UNIT TESTING ---
+
+                // JUnit & Coroutines Test
+                add("testImplementation", libs.findLibrary("junit").get())
+                add("testImplementation", libs.findLibrary("kotlinx-coroutines-test").get())
+
+                // MockK, Truth & Turbine (The Holy Trinity)
+                add("testImplementation", libs.findLibrary("mockk").get())
+                add("testImplementation", libs.findLibrary("truth").get())
+                add("testImplementation", libs.findLibrary("turbine").get())
+
+                // --- INSTRUMENTED TESTING ---
+                add("androidTestImplementation", libs.findLibrary("mockk").get())
+                add("androidTestImplementation", libs.findLibrary("androidx-junit").get())
+                add("androidTestImplementation", libs.findLibrary("androidx-espresso-core").get())
+                add("androidTestImplementation", libs.findLibrary("androidx-compose-ui-test-junit4").get())
             }
         }
     }

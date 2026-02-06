@@ -1,11 +1,8 @@
 package com.murattarslan.feature.home.presentation.screen
 
-import android.net.Uri
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import android.annotation.SuppressLint
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,160 +11,133 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
-import com.murattarslan.core.common.base.UiState
-import com.murattarslan.core.ui.CameraScreen
-import com.murattarslan.core.ui.getImageRequest
+import androidx.navigation.NavController
+import com.murattarslan.core.ui.NavigationRoutes
 import com.murattarslan.feature.home.domain.entity.HealthCheckEntity
+import com.murattarslan.feature.home.domain.entity.quickMenus
+import com.murattarslan.feature.home.domain.repository.HomeRepository
+import com.murattarslan.feature.home.domain.usecase.HealthCheckRefreshUseCase
+import com.murattarslan.feature.home.domain.usecase.HealthCheckUseCase
+import com.murattarslan.feature.home.presentation.view.MenuCard
 import com.murattarslan.feature.home.presentation.viewmodel.HomeViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 
-/**
- * HomeScreen: ViewModel'den gelen Health Check durumunu ve kamera akışını yönetir.
- */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(viewModel: HomeViewModel) {
-    // UI State'leri
-    var isCameraVisible by remember { mutableStateOf(false) }
-    var capturedPhotoPath by remember { mutableStateOf<Uri?>(null) }
-
-    // API State'ini ViewModel'den alıyoruz
-    val healthState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    // Performans için callback'leri memoize ediyoruz (Unstable lambda önleyici)
-    val onImageCaptured: (Uri) -> Unit = remember {
-        { path ->
-            capturedPhotoPath = path
-            isCameraVisible = false
+fun HomeScreen(viewModel: HomeViewModel, navController: NavController? = null) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    Scaffold(
+        topBar = {
+            LargeTopAppBar(
+                title = {
+                    Column {
+                        Text("Yönetim Merkezi", fontWeight = FontWeight.Bold)
+                        Text("Hoş geldin, Murat", style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        navController?.navigate(NavigationRoutes.SETTINGS_GRAPH)
+                    }) { Icon(Icons.Default.Settings, contentDescription = "Ayarlar") }
+                }
+            )
         }
-    }
-
-    val onCameraDismiss: () -> Unit = remember {
-        { isCameraVisible = false }
-    }
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        // --- ANA EKRAN İÇERİĞİ ---
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(padding)
+                .padding(16.dp)
         ) {
-            HealthStatusView(healthState.healthStatus)
+            // --- Üst Özet Kartı ---
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable(onClick = { viewModel.refreshServerHealth() }),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            ) {
+                Row(
+                    modifier = Modifier.padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Günlük Ortalama Bilanço", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            "₺4.250,00",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    }
+                    Icon(
+                        Icons.AutoMirrored.Filled.TrendingDown,
+                        contentDescription = null,
+                        Modifier.size(40.dp),
+                        tint = Color(0xFFCC0C32)
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = "Ana Ekran",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
+                "Hızlı Erişim Menüsü",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 12.dp)
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Çekilen fotoğrafı gösteren alan
-            if (capturedPhotoPath != null) {
-                AsyncImage(
-                    model = getImageRequest(capturedPhotoPath!!, LocalContext.current),
-                    contentDescription = "Çekilen Fotoğraf",
-                    modifier = Modifier
-                        .size(300.dp)
-                        .clip(RoundedCornerShape(16.dp)),
-                    contentScale = ContentScale.Crop
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Dosya Kaydedildi:\n${capturedPhotoPath?.toString()?.split("/")?.last()}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.secondary
-                )
-            } else {
-                Surface(
-                    modifier = Modifier.size(200.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text("Henüz fotoğraf çekilmedi")
-                    }
+            // --- Hızlı Erişim Grid Menüsü ---
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(quickMenus) { menu ->
+                    MenuCard(menu)
                 }
             }
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Button(
-                onClick = { isCameraVisible = true },
-                modifier = Modifier.fillMaxWidth(0.8f),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(text = if (capturedPhotoPath == null) "Fotoğraf Çek" else "Fotoğrafı Değiştir")
-            }
-
-            TextButton(onClick = viewModel::refreshServerHealth) {
-                Text("Servis Durumunu Güncelle")
-            }
-        }
-
-        // --- KAMERA EKRANI (OVERLAY) ---
-        AnimatedVisibility(
-            visible = isCameraVisible,
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            CameraScreen(
-                onImageCaptured = onImageCaptured,
-                onBack = onCameraDismiss
-            )
         }
     }
 }
 
+@SuppressLint("ViewModelConstructorInComposable")
+@Preview(showBackground = true, showSystemUi = false)
 @Composable
-fun HealthStatusView(state: UiState<HealthCheckEntity>) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = when (state) {
-                is UiState.Success -> MaterialTheme.colorScheme.primaryContainer
-                is UiState.Error -> MaterialTheme.colorScheme.errorContainer
-                else -> MaterialTheme.colorScheme.surfaceVariant
-            }
-        )
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            when (state) {
-                is UiState.Loading -> CircularProgressIndicator(modifier = Modifier.size(16.dp))
-                is UiState.Success -> Text("Sunucu Durumu: ${state.data.message}", style = MaterialTheme.typography.labelMedium)
-                is UiState.Error -> Text("Hata: ${state.message}", style = MaterialTheme.typography.labelMedium)
-                else -> Text("Servis kontrol ediliyor...")
+fun DashboardPreview() {
+    MaterialTheme {
+        val repo = object : HomeRepository {
+            override suspend fun refreshHealthStatus() {}
+            override suspend fun getHealthStatus(): Flow<Result<HealthCheckEntity>> {
+                return flow { }
             }
         }
+        val useCase = HealthCheckUseCase(repo)
+        val useCase2 = HealthCheckRefreshUseCase(repo)
+        val viewModel = HomeViewModel(useCase, useCase2)
+        HomeScreen(viewModel)
     }
 }

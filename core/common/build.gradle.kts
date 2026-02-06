@@ -4,11 +4,5 @@ plugins {
 }
 
 android {
-    namespace = "com.murattarslan.feature.home"
-}
-
-dependencies {
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
+    namespace = "com.murattarslan.core.common"
 }

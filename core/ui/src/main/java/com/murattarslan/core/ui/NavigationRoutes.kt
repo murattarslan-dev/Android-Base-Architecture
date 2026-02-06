@@ -1,9 +1,10 @@
 package com.murattarslan.core.ui
 
-object NavigationRoutes {
-    const val HOME_GRAPH = "home"
-    const val PRODUCT_DETAIL = "home_detail/{itemId}"
+import androidx.navigation.NavController
 
-    // Yardımcı fonksiyon ile route oluşturma
-    fun createProductDetailRoute(id: String) = "home_detail/$id"
+object NavigationRoutes {
+    const val HOME_GRAPH = "home_graph"
+    const val LOGIN_GRAPH = "login_graph"
+    const val SETTINGS_GRAPH = "settings_graph"
+
 }

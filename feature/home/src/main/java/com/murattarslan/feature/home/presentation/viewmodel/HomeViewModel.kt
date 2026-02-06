@@ -45,6 +45,7 @@ class HomeViewModel @Inject constructor(
     fun checkServerHealth() {
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.update { it.copy(healthStatus = UiState.Loading) }
+            delay(1000)
 
             healthCheckUseCase()
                 .catch { e -> _uiState.update { it.copy(healthStatus = UiState.Error(e.message ?: "Hata")) } }

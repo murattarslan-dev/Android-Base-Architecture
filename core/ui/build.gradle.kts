@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.murattarslan.feature.home"
+    namespace = "com.murattarslan.core.ui"
 }
 
 dependencies {

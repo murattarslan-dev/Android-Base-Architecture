@@ -5,6 +5,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import com.murattarslan.feature.home.addHomeGraph
+import com.murattarslan.feature.login.addLoginGraph
+import com.murattarslan.feature.settings.addSettingsGraph
 
 
 /**
@@ -22,5 +24,7 @@ fun AppNavigation(
     ) {
         // Feature Modüllerinin Extension fonksiyonlarını burada çağırıyoruz
         addHomeGraph(navController)
+        addLoginGraph(navController)
+        addSettingsGraph(navController)
     }
 }

@@ -1,10 +1,13 @@
 package com.murattarslan.core.common.extension
 
+import androidx.compose.ui.graphics.Color
+import androidx.core.graphics.toColorInt
+
 /**
  * String için null veya boşluk kontrolü.
  * Null ise boş bir string döner, böylece UI'da "null" yazısı görünmesini engeller.
  */
-fun String?.orEmpty(): String = this ?: ""
+fun String?.orEmpty(default: String = ""): String = this ?: default
 
 /**
  * Int için null kontrolü.
@@ -52,5 +55,15 @@ fun String?.toIntSafe(default: Int = 0): Int {
         this?.toInt() ?: default
     } catch (e: NumberFormatException) {
         default
+    }
+}
+
+fun String?.toColorSafe(default: String = "#000000"): Color {
+    val colorString = this ?: default
+    return try {
+        val color = colorString.toColorInt()
+        Color(color)
+    } catch (e: NumberFormatException){
+        Color.Black
     }
 }

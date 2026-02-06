@@ -8,16 +8,18 @@ import androidx.compose.ui.graphics.Color
  * Design Tokens - Renk Tanımlamaları
  */
 private val PrimaryColor = Color(0xFF2196F3)
+private val PrimaryColorDark = Color(0xFF14598C)
 private val SecondaryColor = Color(0xFF03DAC6)
+private val SecondaryColorDark = Color(0xFF059387)
 private val BackgroundDark = Color(0xFF121212)
 private val BackgroundLight = Color(0xFFF5F5F5)
 
 val DarkColorScheme = darkColorScheme(
-    primary = PrimaryColor,
-    secondary = SecondaryColor,
+    primary = PrimaryColorDark,
+    secondary = SecondaryColorDark,
     background = BackgroundDark,
     surface = BackgroundDark,
-    onPrimary = Color.White,
+    onPrimary = Color.Black,
     onBackground = Color.White,
     onSurface = Color.White
 )

@@ -11,12 +11,15 @@ import com.murattarslan.base.nav.AppNavigation
 import com.murattarslan.base.splash.SplashViewModel
 import com.murattarslan.core.common.base.BaseActivity
 import com.murattarslan.core.ui.BaseTheme
+import com.murattarslan.core.ui.NavigationRoutes
+import com.murattarslan.feature.settings.presentation.viewmodel.SettingsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
 
     private val splashViewModel: SplashViewModel by viewModels()
+    private val settingsViewModel: SettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -27,21 +30,20 @@ class MainActivity : BaseActivity() {
             splashViewModel.isLoading.value
         }
 
-        // Fragment ve FrameLayout yerine doğrudan Compose setContent kullanıyoruz.
         setContent {
-            BaseTheme {
+            // Başlangıç rotası splashViewModel içinden gelen duruma göre belirlenir
+            val startDestination by splashViewModel.startDestination.collectAsState()
 
-                // Başlangıç rotası splashViewModel içinden gelen duruma göre belirlenir
-                val startDestination by splashViewModel.startDestination.collectAsState()
+            val darkMode by settingsViewModel.darkMode.collectAsState()
+            BaseTheme(darkTheme = darkMode) {
 
                 // NavController örneği oluşturuluyor
                 val navController = rememberNavController()
 
-                // startDestination null değilse (yükleme bittiyse) Navigasyon grafiğini başlat
-                if (startDestination != null) {
+                startDestination?.let {
                     AppNavigation(
                         navController = navController,
-                        startDestination = startDestination!!
+                        startDestination = it
                     )
                 }
             }
